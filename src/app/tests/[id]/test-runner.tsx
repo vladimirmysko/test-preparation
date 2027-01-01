@@ -8,13 +8,18 @@ import type { Test } from "@/data/tests";
 import { QuestionNavigator } from "./question-navigator";
 
 const primaryButton =
-  "rounded-lg bg-pink-600 px-4 py-3 text-base font-medium text-white hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 sm:px-3 sm:py-2 sm:text-sm";
+  "rounded-lg bg-pink-600 px-4 py-3 text-base font-medium text-white transition-[scale] duration-150 ease-out-strong hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 motion-safe:active:scale-97 sm:px-3 sm:py-2 sm:text-sm";
 const secondaryButton =
-  "rounded-lg bg-zinc-950/5 px-4 py-3 text-base font-medium hover:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 disabled:pointer-events-none disabled:opacity-40 sm:px-3 sm:py-2 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15";
+  "rounded-lg bg-zinc-950/5 px-4 py-3 text-base font-medium transition-[scale] duration-150 ease-out-strong hover:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 disabled:pointer-events-none disabled:opacity-40 motion-safe:active:scale-97 sm:px-3 sm:py-2 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15";
 const smallButton =
-  "rounded-lg bg-zinc-950/5 px-3 py-2 text-base font-medium hover:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 sm:px-2.5 sm:py-1 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15";
+  "rounded-lg bg-zinc-950/5 px-3 py-2 text-base font-medium transition-[scale] duration-150 ease-out-strong hover:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 motion-safe:active:scale-97 sm:px-2.5 sm:py-1 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15";
 const dialogPanel =
   "m-auto w-[calc(100%-2rem)] overscroll-contain rounded-xl bg-white p-4 text-zinc-950 shadow-xl ring-1 ring-zinc-950/10 backdrop:bg-zinc-950/50 sm:p-6 dark:bg-zinc-900 dark:text-white dark:shadow-none dark:ring-white/10";
+
+// Only the exit fades the backdrop. On mobile this dialog can replace the
+// navigator dialog, and fading in would flash the page between them.
+const finishDialogMotion =
+  "opacity-0 transition-[opacity,scale,display,overlay] transition-discrete duration-150 ease-out-strong backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-150 backdrop:ease-out-strong open:opacity-100 open:duration-200 open:backdrop:opacity-100 motion-safe:scale-95 motion-safe:open:scale-100 starting:open:opacity-0 motion-safe:starting:open:scale-95";
 
 export function TestRunner({ questions }: { questions: Test["questions"] }) {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -106,7 +111,7 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
   return (
     <>
       {isFinished && (
-        <section className="mt-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-y border-zinc-950/10 py-6 dark:border-white/10">
+        <section className="mt-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-y border-zinc-950/10 py-6 transition-[opacity,translate] duration-250 ease-out-strong dark:border-white/10 starting:opacity-0 motion-safe:starting:translate-y-2">
           <div>
             <h2
               ref={resultRef}
@@ -245,7 +250,7 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
       <dialog
         ref={finishDialogRef}
         aria-labelledby="finish-title"
-        className={`${dialogPanel} max-w-sm`}
+        className={`${dialogPanel} ${finishDialogMotion} max-w-sm`}
       >
         <h2
           id="finish-title"

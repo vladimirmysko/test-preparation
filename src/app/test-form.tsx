@@ -81,7 +81,7 @@ export function TestForm({ subjects }: { subjects: Subject[] }) {
 
       <button
         type="submit"
-        className="mt-10 rounded-lg bg-pink-600 px-4 py-3 text-base font-medium text-white hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 max-sm:w-full sm:px-3 sm:py-2 sm:text-sm"
+        className="mt-10 rounded-lg bg-pink-600 px-4 py-3 text-base font-medium text-white transition-[scale] duration-150 ease-out-strong hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 motion-safe:active:scale-97 max-sm:w-full sm:px-3 sm:py-2 sm:text-sm"
       >
         Начать тест
       </button>
