@@ -2,7 +2,7 @@
 
 A web app for preparing for multiple-choice dentistry exams. The source tests are Word documents in a local `data` directory, which is not included in this repository. Their JSON versions, which the app uses, are in `src/data/tests`.
 
-On the home page, you choose a subject and a variant to start a test. The pages for taking a test (`/tests/<id>`) do not exist yet, so starting a test leads to a 404.
+On the home page, you choose a subject and a variant to start a test. The test page (`/tests/<id>`) shows one question at a time. When you finish, it shows your score and the correct answers. Answers are kept only while the page is open.
 
 ## Getting started
 
