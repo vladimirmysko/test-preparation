@@ -1,14 +1,15 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useRef, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 
+import { saveProgress, useProgress } from "@/app/progress";
 import type { Test } from "@/data/tests";
 
 import { QuestionNavigator } from "./question-navigator";
 
 const primaryButton =
-  "rounded-lg bg-pink-600 px-4 py-3 text-base font-medium text-white transition-[scale] duration-150 ease-out-strong hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 motion-safe:active:scale-97 sm:px-3 sm:py-2 sm:text-sm";
+  "rounded-lg bg-pink-600 px-4 py-3 text-base font-medium text-white transition-[scale] duration-150 ease-out-strong hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 disabled:pointer-events-none disabled:opacity-40 motion-safe:active:scale-97 sm:px-3 sm:py-2 sm:text-sm";
 const secondaryButton =
   "rounded-lg bg-zinc-950/5 px-4 py-3 text-base font-medium transition-[scale] duration-150 ease-out-strong hover:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 disabled:pointer-events-none disabled:opacity-40 motion-safe:active:scale-97 sm:px-3 sm:py-2 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15";
 const smallButton =
@@ -21,10 +22,26 @@ const dialogPanel =
 const finishDialogMotion =
   "opacity-0 transition-[opacity,scale,display,overlay] transition-discrete duration-150 ease-out-strong backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-150 backdrop:ease-out-strong open:opacity-100 open:duration-200 open:backdrop:opacity-100 motion-safe:scale-95 motion-safe:open:scale-100 starting:open:opacity-0 motion-safe:starting:open:scale-95";
 
-export function TestRunner({ questions }: { questions: Test["questions"] }) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<number, string>>({});
-  const [isFinished, setIsFinished] = useState(false);
+const optionStatuses = {
+  active:
+    "border-zinc-950/10 dark:border-white/10 hover:bg-zinc-950/5 has-checked:border-pink-600 has-checked:bg-pink-600/10 dark:hover:bg-white/5 dark:has-checked:border-pink-500 dark:has-checked:bg-pink-500/15",
+  neutral: "border-zinc-950/10 dark:border-white/10",
+  correct:
+    "border-green-600/40 bg-green-600/10 dark:border-green-500/40 dark:bg-green-500/15",
+  incorrect:
+    "border-red-600/40 bg-red-600/10 dark:border-red-500/40 dark:bg-red-500/15",
+};
+
+export function TestRunner({
+  testId,
+  questions,
+}: {
+  testId: string;
+  questions: Test["questions"];
+}) {
+  const progress = useProgress(testId);
+  const { answers, currentIndex } = progress;
+  const isFinished = progress.score !== undefined;
   const questionRef = useRef<HTMLLegendElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const navigatorDialogRef = useRef<HTMLDialogElement>(null);
@@ -36,11 +53,48 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
   const correctCount = questions.filter(
     ({ id, correctOptionId }) => answers[id] === correctOptionId,
   ).length;
+  const isMistake = ({ id, correctOptionId }: Test["questions"][number]) =>
+    Boolean(answers[id]) && answers[id] !== correctOptionId;
+  const hasMistakes = questions.some(isMistake);
+  const nextMistakeIndex = questions.findIndex(
+    (question, index) => index > currentIndex && isMistake(question),
+  );
+
+  function selectOption(optionId: string) {
+    saveProgress(testId, {
+      ...progress,
+      answers: { ...answers, [question.id]: optionId },
+    });
+  }
+
+  // Number keys choose an option and focus it, so Enter then submits the form.
+  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (
+      isFinished ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      document.querySelector("dialog[open]")
+    ) {
+      return;
+    }
+
+    const option = question.options[Number(event.key) - 1];
+    if (option) {
+      selectOption(option.id);
+      document.getElementById(`option-${option.id}`)?.focus();
+    }
+  });
+
+  useEffect(() => {
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   // Focus follows the question, so keyboard and screen reader users land on it.
   function goTo(index: number) {
     navigatorDialogRef.current?.close();
-    flushSync(() => setCurrentIndex(index));
+    flushSync(() => saveProgress(testId, { ...progress, currentIndex: index }));
     questionRef.current?.focus();
   }
 
@@ -56,10 +110,13 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
     const firstMistake = questions.findIndex(
       ({ id, correctOptionId }) => answers[id] !== correctOptionId,
     );
-    flushSync(() => {
-      setIsFinished(true);
-      setCurrentIndex(Math.max(firstMistake, 0));
-    });
+    flushSync(() =>
+      saveProgress(testId, {
+        answers,
+        currentIndex: Math.max(firstMistake, 0),
+        score: correctCount,
+      }),
+    );
     resultRef.current?.focus();
   }
 
@@ -73,9 +130,13 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
   }
 
   function restart() {
-    setAnswers({});
-    setIsFinished(false);
-    goTo(0);
+    flushSync(() => saveProgress(testId, { answers: {}, currentIndex: 0 }));
+    questionRef.current?.focus();
+  }
+
+  function goToUnanswered() {
+    finishDialogRef.current?.close();
+    goTo(questions.findIndex(({ id }) => !answers[id]));
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -88,24 +149,18 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
   }
 
   const navigator = (
-    <>
-      <QuestionNavigator
-        questions={questions}
-        answers={answers}
-        currentIndex={currentIndex}
-        isFinished={isFinished}
-        onSelect={goTo}
-      />
-      {!isFinished && !isLast && (
-        <button
-          type="button"
-          onClick={requestFinish}
-          className={`${smallButton} mt-6`}
-        >
-          Завершить тест
-        </button>
-      )}
-    </>
+    <QuestionNavigator
+      questions={questions}
+      answers={answers}
+      currentIndex={currentIndex}
+      isFinished={isFinished}
+      onSelect={goTo}
+    />
+  );
+  const finishButton = !isFinished && !isLast && (
+    <button type="button" onClick={requestFinish} className={smallButton}>
+      Завершить тест
+    </button>
   );
 
   return (
@@ -135,7 +190,7 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
       )}
 
       <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_--spacing(80)]">
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="max-sm:pb-20">
           <div className="flex items-center justify-between gap-4">
             <p className="text-base text-zinc-600 tabular-nums sm:text-sm dark:text-zinc-400">
               Вопрос {currentIndex + 1} из {questions.length}
@@ -149,7 +204,25 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
             </button>
           </div>
 
-          <fieldset key={question.id} className="mt-3">
+          {/* On larger screens, the question list shows the progress. */}
+          {!isFinished && (
+            <div
+              role="progressbar"
+              aria-label="Отвечено вопросов"
+              aria-valuenow={questions.length - unansweredCount}
+              aria-valuemax={questions.length}
+              className="mt-3 h-1 overflow-hidden rounded-full bg-zinc-950/10 lg:hidden dark:bg-white/10"
+            >
+              <div
+                className="h-full rounded-full bg-pink-600 dark:bg-pink-500"
+                style={{
+                  width: `${100 - (unansweredCount / questions.length) * 100}%`,
+                }}
+              />
+            </div>
+          )}
+
+          <fieldset key={question.id} className="mt-4">
             <legend
               ref={questionRef}
               tabIndex={-1}
@@ -157,16 +230,24 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
             >
               {question.text}
             </legend>
-            <div className="mt-5 divide-y divide-zinc-950/10 border-y border-zinc-950/10 dark:divide-white/10 dark:border-white/10">
+            <div className="mt-5 grid gap-2">
               {question.options.map((option, index) => {
                 const isSelected = answers[question.id] === option.id;
                 const isCorrect = option.id === question.correctOptionId;
+                let status = optionStatuses.neutral;
+                if (!isFinished) {
+                  status = optionStatuses.active;
+                } else if (isCorrect) {
+                  status = optionStatuses.correct;
+                } else if (isSelected) {
+                  status = optionStatuses.incorrect;
+                }
 
                 return (
                   <label
                     key={option.id}
                     htmlFor={`option-${option.id}`}
-                    className="flex gap-3 py-4 text-base sm:text-sm"
+                    className={`flex gap-3 rounded-lg border px-4 py-3 text-base sm:text-sm ${status}`}
                   >
                     <span className="flex h-lh shrink-0 items-center">
                       <span className="group inline-grid size-5 grid-cols-1 sm:size-4">
@@ -177,9 +258,7 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
                           value={option.id}
                           checked={isSelected}
                           disabled={isFinished}
-                          onChange={() =>
-                            setAnswers({ ...answers, [question.id]: option.id })
-                          }
+                          onChange={() => selectOption(option.id)}
                           className="col-start-1 row-start-1 appearance-none rounded-full border border-zinc-300 bg-white checked:border-pink-600 checked:bg-pink-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600 disabled:border-zinc-300 disabled:bg-zinc-100 disabled:checked:bg-zinc-100 dark:border-white/10 dark:bg-white/5 dark:checked:border-pink-500 dark:checked:bg-pink-500 dark:focus-visible:outline-pink-500 dark:disabled:border-white/5 dark:disabled:bg-white/10 dark:disabled:checked:bg-white/10 forced-colors:appearance-auto"
                         />
                         <span className="pointer-events-none col-start-1 row-start-1 size-[round(down,40%,1px)] self-center justify-self-center rounded-full bg-white group-not-has-checked:opacity-0 group-has-disabled:bg-zinc-400 dark:group-has-disabled:bg-white/25" />
@@ -214,7 +293,8 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
             </p>
           )}
 
-          <div className="mt-8 flex gap-3 max-sm:*:flex-1">
+          {/* Fixed on phones, so the buttons don't move with the question length. */}
+          <div className="mt-8 flex items-center gap-3 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:border-t max-sm:border-zinc-950/10 max-sm:bg-white max-sm:px-4 max-sm:py-3 max-sm:*:flex-auto dark:max-sm:border-white/10 dark:max-sm:bg-zinc-950">
             <button
               type="button"
               disabled={currentIndex === 0}
@@ -223,33 +303,62 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
             >
               Назад
             </button>
-            {!(isFinished && isLast) && (
-              <button type="submit" className={primaryButton}>
-                {isLast ? "Завершить тест" : "Далее"}
+            <button
+              type="submit"
+              disabled={isFinished && isLast}
+              className={
+                isFinished && hasMistakes ? secondaryButton : primaryButton
+              }
+            >
+              {isLast && !isFinished ? "Завершить тест" : "Далее"}
+            </button>
+            {isFinished && hasMistakes && (
+              <button
+                type="button"
+                disabled={nextMistakeIndex === -1}
+                onClick={() => goTo(nextMistakeIndex)}
+                className={primaryButton}
+              >
+                К ошибке
               </button>
+            )}
+            {!isFinished && (
+              <p className="ml-auto text-sm text-zinc-500 max-lg:hidden dark:text-zinc-400 pointer-coarse:hidden">
+                1–{question.options.length} — выбрать ответ, Enter — далее
+              </p>
             )}
           </div>
         </form>
 
-        <aside className="max-lg:hidden">{navigator}</aside>
+        <aside className="sticky top-10 self-start max-lg:hidden">
+          {navigator}
+          {finishButton && <div className="mt-6">{finishButton}</div>}
+        </aside>
       </div>
 
       <dialog
         ref={navigatorDialogRef}
         aria-label="Все вопросы"
+        closedby="any"
         className={`${dialogPanel} max-w-lg lg:hidden`}
       >
         {navigator}
-        <form method="dialog" className="mt-3">
+        {/* Stays in view, since the list is taller than a phone screen. */}
+        <form
+          method="dialog"
+          className="sticky -bottom-4 -mx-4 mt-4 -mb-4 flex justify-between gap-3 border-t border-zinc-950/10 bg-white px-4 py-3 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:px-6 dark:border-white/10 dark:bg-zinc-900"
+        >
           <button type="submit" className={smallButton}>
             Закрыть
           </button>
+          {finishButton}
         </form>
       </dialog>
 
       <dialog
         ref={finishDialogRef}
         aria-labelledby="finish-title"
+        closedby="any"
         className={`${dialogPanel} ${finishDialogMotion} max-w-sm`}
       >
         <h2
@@ -263,10 +372,14 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
         </p>
         <form
           method="dialog"
-          className="mt-6 flex flex-wrap justify-end gap-3 max-sm:*:flex-1"
+          className="mt-6 flex flex-wrap justify-end gap-3 max-sm:*:flex-auto"
         >
-          <button type="submit" className={secondaryButton}>
-            Продолжить
+          <button
+            type="button"
+            onClick={goToUnanswered}
+            className={secondaryButton}
+          >
+            К пропущенным
           </button>
           <button type="button" onClick={finish} className={primaryButton}>
             Завершить

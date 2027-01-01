@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { BackLink } from "@/app/back-link";
 import { tests } from "@/data/tests";
 
 import { TestRunner } from "./test-runner";
@@ -26,16 +26,7 @@ export default function TestPage({ params }: PageProps<"/tests/[id]">) {
   return (
     <main className="py-6 sm:py-10">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          className="relative text-base text-zinc-600 hover:text-zinc-950 sm:text-sm dark:text-zinc-400 dark:hover:text-white"
-        >
-          Все тесты
-          <span
-            className="absolute top-1/2 left-1/2 size-[max(100%,3rem)] -translate-1/2 pointer-fine:hidden"
-            aria-hidden="true"
-          />
-        </Link>
+        <BackLink />
         {/* Keeps `params` out of the prefetched shell, which all tests share. */}
         <Suspense fallback={<TestFallback />}>
           <TestContent params={params} />
@@ -63,7 +54,7 @@ async function TestContent({
       <p className="mt-1 text-base text-zinc-600 tabular-nums sm:text-sm dark:text-zinc-400">
         Вариант {test.variant}
       </p>
-      <TestRunner questions={test.questions} />
+      <TestRunner testId={test.id} questions={test.questions} />
     </>
   );
 }

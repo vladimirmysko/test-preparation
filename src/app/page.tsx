@@ -9,7 +9,11 @@ const subjects = [
   ...subject,
   variants: tests
     .filter((test) => test.subject.id === subject.id)
-    .map(({ id, variant }) => ({ id, variant })),
+    .map(({ id, variant, questions }) => ({
+      id,
+      variant,
+      questionCount: questions.length,
+    })),
 }));
 
 export default function Home() {

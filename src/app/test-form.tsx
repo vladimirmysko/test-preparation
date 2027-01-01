@@ -3,15 +3,29 @@
 import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 
+import { useProgress } from "./progress";
+
+type Variant = { id: string; variant: number; questionCount: number };
+
 type Subject = {
   id: string;
   title: string;
-  variants: { id: string; variant: number }[];
+  variants: Variant[];
 };
 
 export function TestForm({ subjects }: { subjects: Subject[] }) {
   const router = useRouter();
   const [selectedSubject, setSelectedSubject] = useState(subjects[0]);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const selectedTest = selectedSubject.variants[selectedIndex];
+  const { answers, score } = useProgress(selectedTest.id);
+
+  let startLabel = "Начать тест";
+  if (score !== undefined) {
+    startLabel = "Посмотреть результат";
+  } else if (Object.keys(answers).length > 0) {
+    startLabel = "Продолжить тест";
+  }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -19,27 +33,20 @@ export function TestForm({ subjects }: { subjects: Subject[] }) {
       event.currentTarget,
       event.nativeEvent.submitter,
     );
-    const variant = Number(formData.get("variant"));
-    const test = selectedSubject.variants.find(
-      (test) => test.variant === variant,
-    );
-
-    if (test) {
-      const showAnswers = formData.get("view") === "answers";
-      router.push(`/tests/${test.id}${showAnswers ? "/answers" : ""}`);
-    }
+    const showAnswers = formData.get("view") === "answers";
+    router.push(`/tests/${selectedTest.id}${showAnswers ? "/answers" : ""}`);
   }
 
   return (
     <form onSubmit={handleSubmit} className="mt-10 max-w-xl">
       <fieldset>
         <legend className="text-lg font-semibold sm:text-base">Предмет</legend>
-        <div className="mt-3 divide-y divide-zinc-950/10 border-y border-zinc-950/10 dark:divide-white/10 dark:border-white/10">
+        <div className="mt-3 grid gap-2">
           {subjects.map((subject) => (
             <label
               key={subject.id}
               htmlFor={subject.id}
-              className="flex gap-3 py-4 text-base sm:text-sm"
+              className="flex gap-3 rounded-lg border border-zinc-950/10 px-4 py-3 text-base hover:bg-zinc-950/5 has-checked:border-pink-600 has-checked:bg-pink-600/10 sm:text-sm dark:border-white/10 dark:hover:bg-white/5 dark:has-checked:border-pink-500 dark:has-checked:bg-pink-500/15"
             >
               <span className="flex h-lh shrink-0 items-center">
                 <span className="group inline-grid size-5 grid-cols-1 sm:size-4">
@@ -64,22 +71,13 @@ export function TestForm({ subjects }: { subjects: Subject[] }) {
       <fieldset className="mt-10">
         <legend className="text-lg font-semibold sm:text-base">Вариант</legend>
         <div className="mt-3 grid grid-cols-5 gap-2 sm:gap-3">
-          {selectedSubject.variants.map(({ variant }, index) => (
-            <label
-              key={variant}
-              className="relative flex h-12 items-center justify-center rounded-lg border border-zinc-950/10 text-base font-medium tabular-nums hover:bg-zinc-950/5 has-checked:border-pink-600 has-checked:bg-pink-600/10 has-checked:text-pink-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-pink-500 sm:text-sm dark:border-white/10 dark:hover:bg-white/5 dark:has-checked:border-pink-500 dark:has-checked:bg-pink-500/15 dark:has-checked:text-pink-300"
-            >
-              <input
-                type="radio"
-                name="variant"
-                value={variant}
-                defaultChecked={index === 0}
-                required
-                aria-label={`Вариант ${variant}`}
-                className="absolute inset-0 appearance-none rounded-lg focus:outline-hidden"
-              />
-              {variant}
-            </label>
+          {selectedSubject.variants.map((test, index) => (
+            <VariantOption
+              key={test.id}
+              test={test}
+              isSelected={index === selectedIndex}
+              onSelect={() => setSelectedIndex(index)}
+            />
           ))}
         </div>
       </fieldset>
@@ -89,7 +87,7 @@ export function TestForm({ subjects }: { subjects: Subject[] }) {
           type="submit"
           className="rounded-lg bg-pink-600 px-4 py-3 text-base font-medium text-white transition-[scale] duration-150 ease-out-strong hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 motion-safe:active:scale-97 sm:px-3 sm:py-2 sm:text-sm"
         >
-          Начать тест
+          {startLabel}
         </button>
         <button
           type="submit"
@@ -101,5 +99,52 @@ export function TestForm({ subjects }: { subjects: Subject[] }) {
         </button>
       </div>
     </form>
+  );
+}
+
+function VariantOption({
+  test: { id, variant, questionCount },
+  isSelected,
+  onSelect,
+}: {
+  test: Variant;
+  isSelected: boolean;
+  onSelect: () => void;
+}) {
+  const { answers, score } = useProgress(id);
+  const answeredCount = Object.keys(answers).length;
+  const isFinished = score !== undefined;
+
+  let status = "";
+  if (isFinished) {
+    status = `, результат: ${score} из ${questionCount}`;
+  } else if (answeredCount > 0) {
+    status = `, отвечено: ${answeredCount} из ${questionCount}`;
+  }
+
+  return (
+    <label className="relative flex h-14 flex-col items-center justify-center rounded-lg border border-zinc-950/10 text-base font-medium tabular-nums hover:bg-zinc-950/5 has-checked:border-pink-600 has-checked:bg-pink-600/10 has-checked:text-pink-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-pink-500 sm:text-sm dark:border-white/10 dark:hover:bg-white/5 dark:has-checked:border-pink-500 dark:has-checked:bg-pink-500/15 dark:has-checked:text-pink-300">
+      <input
+        type="radio"
+        name="variant"
+        value={variant}
+        checked={isSelected}
+        onChange={onSelect}
+        aria-label={`Вариант ${variant}${status}`}
+        className="absolute inset-0 appearance-none rounded-lg focus:outline-hidden"
+      />
+      {variant}
+      {status && (
+        <span
+          className={`text-xs/4 font-normal ${
+            isFinished
+              ? "text-green-700 dark:text-green-400"
+              : "text-zinc-600 dark:text-zinc-400"
+          }`}
+        >
+          {isFinished ? `✓ ${score}` : `${answeredCount}/${questionCount}`}
+        </span>
+      )}
+    </label>
   );
 }

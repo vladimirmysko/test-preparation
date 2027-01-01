@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { BackLink } from "@/app/back-link";
 import { tests, type Test } from "@/data/tests";
 
 export function generateStaticParams() {
@@ -28,18 +29,7 @@ export default function AnswersPage({
   return (
     <main className="py-6 sm:py-10">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <p className="text-base sm:text-sm">
-          <Link
-            href="/"
-            className="relative text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
-          >
-            Все тесты
-            <span
-              className="absolute top-1/2 left-1/2 size-[max(100%,3rem)] -translate-1/2 pointer-fine:hidden"
-              aria-hidden="true"
-            />
-          </Link>
-        </p>
+        <BackLink />
         {/* Keeps `params` out of the prefetched shell, which all tests share. */}
         <Suspense fallback={<AnswersFallback />}>
           <AnswersContent params={params} />
