@@ -4,6 +4,8 @@ A web app for preparing for multiple-choice dentistry exams. The source tests ar
 
 On the home page, you choose a subject and a variant to start a test. The test page (`/tests/<id>`) shows one question at a time. When you finish, it shows your score and the correct answers. Answers are kept only while the page is open.
 
+To study before a test, open the answers page (`/tests/<id>/answers`) from the home page. It lists every question in the variant with the correct option marked.
+
 ## Getting started
 
 You need [Bun](https://bun.sh) 1.5 and Node.js 20.9 or later.

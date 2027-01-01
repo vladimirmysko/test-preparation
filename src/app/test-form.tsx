@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 
 type Subject = {
   id: string;
@@ -13,15 +13,20 @@ export function TestForm({ subjects }: { subjects: Subject[] }) {
   const router = useRouter();
   const [selectedSubject, setSelectedSubject] = useState(subjects[0]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const variant = Number(new FormData(event.currentTarget).get("variant"));
+    const formData = new FormData(
+      event.currentTarget,
+      event.nativeEvent.submitter,
+    );
+    const variant = Number(formData.get("variant"));
     const test = selectedSubject.variants.find(
       (test) => test.variant === variant,
     );
 
     if (test) {
-      router.push(`/tests/${test.id}`);
+      const showAnswers = formData.get("view") === "answers";
+      router.push(`/tests/${test.id}${showAnswers ? "/answers" : ""}`);
     }
   }
 
@@ -79,12 +84,22 @@ export function TestForm({ subjects }: { subjects: Subject[] }) {
         </div>
       </fieldset>
 
-      <button
-        type="submit"
-        className="mt-10 rounded-lg bg-pink-600 px-4 py-3 text-base font-medium text-white transition-[scale] duration-150 ease-out-strong hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 motion-safe:active:scale-97 max-sm:w-full sm:px-3 sm:py-2 sm:text-sm"
-      >
-        Начать тест
-      </button>
+      <div className="mt-10 flex gap-3 max-sm:flex-col">
+        <button
+          type="submit"
+          className="rounded-lg bg-pink-600 px-4 py-3 text-base font-medium text-white transition-[scale] duration-150 ease-out-strong hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 motion-safe:active:scale-97 sm:px-3 sm:py-2 sm:text-sm"
+        >
+          Начать тест
+        </button>
+        <button
+          type="submit"
+          name="view"
+          value="answers"
+          className="rounded-lg bg-zinc-950/5 px-4 py-3 text-base font-medium transition-[scale] duration-150 ease-out-strong hover:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 motion-safe:active:scale-97 sm:px-3 sm:py-2 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15"
+        >
+          Вопросы с ответами
+        </button>
+      </div>
     </form>
   );
 }
