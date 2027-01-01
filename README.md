@@ -1,6 +1,6 @@
 # Test Preparation
 
-A web app for preparing for multiple-choice dentistry exams. The source tests are Word documents in [`data`](data), which will be converted into JSON for the app to use.
+A web app for preparing for multiple-choice dentistry exams. The source tests are Word documents in a local `data` directory, which will be converted into JSON for the app to use. The directory is not included in this repository.
 
 The app is still the starter page, and the conversion has not been built yet.
 
