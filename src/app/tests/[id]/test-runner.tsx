@@ -8,11 +8,11 @@ import type { Test } from "@/data/tests";
 import { QuestionNavigator } from "./question-navigator";
 
 const primaryButton =
-  "rounded-lg bg-blue-600 px-4 py-3 text-base font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 sm:px-3 sm:py-2 sm:text-sm";
+  "rounded-lg bg-pink-600 px-4 py-3 text-base font-medium text-white hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 sm:px-3 sm:py-2 sm:text-sm";
 const secondaryButton =
-  "rounded-lg bg-zinc-950/5 px-4 py-3 text-base font-medium hover:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:pointer-events-none disabled:opacity-40 sm:px-3 sm:py-2 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15";
+  "rounded-lg bg-zinc-950/5 px-4 py-3 text-base font-medium hover:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 disabled:pointer-events-none disabled:opacity-40 sm:px-3 sm:py-2 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15";
 const smallButton =
-  "rounded-lg bg-zinc-950/5 px-3 py-2 text-base font-medium hover:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 sm:px-2.5 sm:py-1 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15";
+  "rounded-lg bg-zinc-950/5 px-3 py-2 text-base font-medium hover:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 sm:px-2.5 sm:py-1 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15";
 const dialogPanel =
   "m-auto w-[calc(100%-2rem)] overscroll-contain rounded-xl bg-white p-4 text-zinc-950 shadow-xl ring-1 ring-zinc-950/10 backdrop:bg-zinc-950/50 sm:p-6 dark:bg-zinc-900 dark:text-white dark:shadow-none dark:ring-white/10";
 
@@ -175,7 +175,7 @@ export function TestRunner({ questions }: { questions: Test["questions"] }) {
                           onChange={() =>
                             setAnswers({ ...answers, [question.id]: option.id })
                           }
-                          className="col-start-1 row-start-1 appearance-none rounded-full border border-zinc-300 bg-white checked:border-blue-600 checked:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:border-zinc-300 disabled:bg-zinc-100 disabled:checked:bg-zinc-100 dark:border-white/10 dark:bg-white/5 dark:checked:border-blue-500 dark:checked:bg-blue-500 dark:focus-visible:outline-blue-500 dark:disabled:border-white/5 dark:disabled:bg-white/10 dark:disabled:checked:bg-white/10 forced-colors:appearance-auto"
+                          className="col-start-1 row-start-1 appearance-none rounded-full border border-zinc-300 bg-white checked:border-pink-600 checked:bg-pink-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600 disabled:border-zinc-300 disabled:bg-zinc-100 disabled:checked:bg-zinc-100 dark:border-white/10 dark:bg-white/5 dark:checked:border-pink-500 dark:checked:bg-pink-500 dark:focus-visible:outline-pink-500 dark:disabled:border-white/5 dark:disabled:bg-white/10 dark:disabled:checked:bg-white/10 forced-colors:appearance-auto"
                         />
                         <span className="pointer-events-none col-start-1 row-start-1 size-[round(down,40%,1px)] self-center justify-self-center rounded-full bg-white group-not-has-checked:opacity-0 group-has-disabled:bg-zinc-400 dark:group-has-disabled:bg-white/25" />
                       </span>

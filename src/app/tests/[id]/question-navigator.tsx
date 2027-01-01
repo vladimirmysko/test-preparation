@@ -9,7 +9,7 @@ const statuses = {
   answered: {
     label: "есть ответ",
     className:
-      "bg-blue-600/10 text-blue-700 hover:bg-blue-600/20 dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/25",
+      "bg-pink-600/10 text-pink-700 hover:bg-pink-600/20 dark:bg-pink-500/15 dark:text-pink-300 dark:hover:bg-pink-500/25",
   },
   correct: {
     label: "верно",
@@ -69,7 +69,7 @@ export function QuestionNavigator({
                 onClick={() => onSelect(index)}
                 aria-label={`Вопрос ${index + 1}, ${status.label}`}
                 aria-current={index === currentIndex ? "step" : undefined}
-                className={`h-12 w-full rounded-md text-base font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 aria-[current=step]:inset-ring-2 aria-[current=step]:inset-ring-current lg:h-7 lg:text-xs ${status.className}`}
+                className={`h-12 w-full rounded-md text-base font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 aria-[current=step]:inset-ring-2 aria-[current=step]:inset-ring-current lg:h-7 lg:text-xs ${status.className}`}
               >
                 {index + 1}
               </button>
