@@ -2,7 +2,7 @@
 
 A web app for preparing for multiple-choice dentistry exams. The source tests are Word documents in a local `data` directory, which is not included in this repository. Their JSON versions, which the app will use, are in `src/data/tests`.
 
-The app is still the starter page and does not load the tests yet.
+The home page is still empty, and the app does not load the tests yet.
 
 ## Getting started
 
