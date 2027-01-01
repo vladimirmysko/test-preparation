@@ -1,8 +1,8 @@
 # Test Preparation
 
-A web app for preparing for multiple-choice dentistry exams. The source tests are Word documents in a local `data` directory, which will be converted into JSON for the app to use. The directory is not included in this repository.
+A web app for preparing for multiple-choice dentistry exams. The source tests are Word documents in a local `data` directory, which is not included in this repository. Their JSON versions, which the app will use, are in `src/data/tests`.
 
-The app is still the starter page, and the conversion has not been built yet.
+The app is still the starter page and does not load the tests yet.
 
 ## Getting started
 
@@ -17,13 +17,36 @@ Then open [http://localhost:3000](http://localhost:3000).
 
 ## Test data
 
-The tests are in Russian and cover three subjects, with up to five variants each:
+The tests are in Russian and cover three subjects, with five variants of 100 questions each:
 
 - `Дефекты зубов …`: dental defects and prosthetic treatment
 - `Кариесология …`: cariology
 - `Одонтогенные … ЧЛО`: odontogenic inflammatory diseases of the maxillofacial area
 
-Questions have four or five options. The documents don't share one format, so the conversion has to handle:
+Each variant is one file, such as `src/data/tests/cariology-1.json`:
+
+```json
+{
+  "id": "cariology-1",
+  "subject": { "id": "cariology", "title": "Кариесология" },
+  "variant": 1,
+  "questions": [
+    {
+      "id": 1,
+      "text": "…",
+      "options": [
+        { "id": "a", "text": "…" },
+        { "id": "b", "text": "…" }
+      ],
+      "correctOptionId": "b"
+    }
+  ]
+}
+```
+
+Questions have three to five options. Some options refer to others by position (`верно 1) и 3)`, mostly in `dental-defects-5`), so those questions need numbered options in their original order.
+
+The source documents don't share one format. Any new conversion has to handle:
 
 - **Question markers:** `1.`, `1)`, `<q>`, or Word's automatic numbering, which is not part of the text.
 - **Option markers:** `A)`, `A.`, `<A>`, `<a>`, or automatic numbering.
