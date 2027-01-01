@@ -1,19 +1,26 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, type FormEvent } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { flushSync } from "react-dom";
 
-import { saveProgress, useProgress } from "@/app/progress";
+import { saveProgress, useIsHydrated, useProgress } from "@/app/progress";
 import type { Test } from "@/data/tests";
 
 import { QuestionNavigator } from "./question-navigator";
+import { TestSkeleton } from "./test-skeleton";
 
 const primaryButton =
-  "rounded-lg bg-pink-600 px-4 py-3 text-base font-medium text-white transition-[scale] duration-150 ease-out-strong hover:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 disabled:pointer-events-none disabled:opacity-40 motion-safe:active:scale-97 sm:px-3 sm:py-2 sm:text-sm";
+  "rounded-lg bg-pink-600 px-4 py-3 text-base font-medium text-white transition-[scale] duration-150 ease-out-strong hover:bg-pink-700 active:bg-pink-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 disabled:pointer-events-none disabled:opacity-40 motion-safe:active:scale-97 sm:px-3 sm:py-2 sm:text-sm";
 const secondaryButton =
-  "rounded-lg bg-zinc-950/5 px-4 py-3 text-base font-medium transition-[scale] duration-150 ease-out-strong hover:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 disabled:pointer-events-none disabled:opacity-40 motion-safe:active:scale-97 sm:px-3 sm:py-2 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15";
+  "rounded-lg bg-zinc-950/5 px-4 py-3 text-base font-medium transition-[scale] duration-150 ease-out-strong hover:bg-zinc-950/10 active:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 disabled:pointer-events-none disabled:opacity-40 motion-safe:active:scale-97 sm:px-3 sm:py-2 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15 dark:active:bg-white/15";
 const smallButton =
-  "rounded-lg bg-zinc-950/5 px-3 py-2 text-base font-medium transition-[scale] duration-150 ease-out-strong hover:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 motion-safe:active:scale-97 sm:px-2.5 sm:py-1 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15";
+  "rounded-lg bg-zinc-950/5 px-3 py-2 text-base font-medium transition-[scale] duration-150 ease-out-strong hover:bg-zinc-950/10 active:bg-zinc-950/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 motion-safe:active:scale-97 sm:px-2.5 sm:py-1 sm:text-sm dark:bg-white/10 dark:hover:bg-white/15 dark:active:bg-white/15";
 const dialogPanel =
   "m-auto w-[calc(100%-2rem)] overscroll-contain rounded-xl bg-white p-4 text-zinc-950 shadow-xl ring-1 ring-zinc-950/10 backdrop:bg-zinc-950/50 sm:p-6 dark:bg-zinc-900 dark:text-white dark:shadow-none dark:ring-white/10";
 
@@ -22,9 +29,13 @@ const dialogPanel =
 const finishDialogMotion =
   "opacity-0 transition-[opacity,scale,display,overlay] transition-discrete duration-150 ease-out-strong backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-150 backdrop:ease-out-strong open:opacity-100 open:duration-200 open:backdrop:opacity-100 motion-safe:scale-95 motion-safe:open:scale-100 starting:open:opacity-0 motion-safe:starting:open:scale-95";
 
+// Closes instantly, since picking a question closes this dialog.
+const navigatorDialogMotion =
+  "duration-200 ease-out-strong open:transition-[opacity,scale] open:backdrop:transition-opacity open:backdrop:duration-200 open:backdrop:ease-out-strong starting:open:opacity-0 starting:open:backdrop:opacity-0 motion-safe:starting:open:scale-95";
+
 const optionStatuses = {
   active:
-    "border-zinc-950/10 dark:border-white/10 hover:bg-zinc-950/5 has-checked:border-pink-600 has-checked:bg-pink-600/10 dark:hover:bg-white/5 dark:has-checked:border-pink-500 dark:has-checked:bg-pink-500/15",
+    "border-zinc-950/10 dark:border-white/10 hover:bg-zinc-950/5 active:bg-zinc-950/5 has-checked:border-pink-600 has-checked:bg-pink-600/10 dark:hover:bg-white/5 dark:active:bg-white/5 dark:has-checked:border-pink-500 dark:has-checked:bg-pink-500/15",
   neutral: "border-zinc-950/10 dark:border-white/10",
   correct:
     "border-green-600/40 bg-green-600/10 dark:border-green-500/40 dark:bg-green-500/15",
@@ -40,7 +51,12 @@ export function TestRunner({
   questions: Test["questions"];
 }) {
   const progress = useProgress(testId);
-  const { answers, currentIndex } = progress;
+  const isHydrated = useIsHydrated();
+  // The result animates in when the test ends, not each time it is reopened.
+  const [hasJustFinished, setHasJustFinished] = useState(false);
+  const { answers } = progress;
+  // The saved index can be out of range if the test has changed since.
+  const currentIndex = Math.min(progress.currentIndex, questions.length - 1);
   const isFinished = progress.score !== undefined;
   const questionRef = useRef<HTMLLegendElement>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
@@ -110,13 +126,14 @@ export function TestRunner({
     const firstMistake = questions.findIndex(
       ({ id, correctOptionId }) => answers[id] !== correctOptionId,
     );
-    flushSync(() =>
+    flushSync(() => {
+      setHasJustFinished(true);
       saveProgress(testId, {
         answers,
         currentIndex: Math.max(firstMistake, 0),
         score: correctCount,
-      }),
-    );
+      });
+    });
     resultRef.current?.focus();
   }
 
@@ -166,7 +183,13 @@ export function TestRunner({
   return (
     <>
       {isFinished && (
-        <section className="mt-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-y border-zinc-950/10 py-6 transition-[opacity,translate] duration-250 ease-out-strong dark:border-white/10 starting:opacity-0 motion-safe:starting:translate-y-2">
+        <section
+          className={`mt-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-y border-zinc-950/10 py-6 dark:border-white/10 ${
+            hasJustFinished
+              ? "transition-[opacity,translate] duration-250 ease-out-strong starting:opacity-0 motion-safe:starting:translate-y-2"
+              : ""
+          }`}
+        >
           <div>
             <h2
               ref={resultRef}
@@ -189,16 +212,30 @@ export function TestRunner({
         </section>
       )}
 
-      <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_--spacing(80)]">
-        <form onSubmit={handleSubmit} className="max-sm:pb-20">
-          <div className="flex items-center justify-between gap-4">
+      {/* See `SavedProgressScript`. */}
+      {!isHydrated && (
+        <div className="hidden in-data-saved-progress:block">
+          <TestSkeleton />
+        </div>
+      )}
+
+      <div
+        className={`mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_--spacing(80)] ${
+          isHydrated ? "" : "in-data-saved-progress:hidden"
+        }`}
+      >
+        <form
+          onSubmit={handleSubmit}
+          className="max-sm:pb-[calc(--spacing(20)+env(safe-area-inset-bottom))]"
+        >
+          <div className="flex items-center justify-between gap-2">
             <p className="text-base text-zinc-600 tabular-nums sm:text-sm dark:text-zinc-400">
               Вопрос {currentIndex + 1} из {questions.length}
             </p>
             <button
               type="button"
               onClick={openNavigator}
-              className={`${smallButton} lg:hidden`}
+              className={`${smallButton} shrink-0 lg:hidden`}
             >
               Все вопросы
             </button>
@@ -222,11 +259,13 @@ export function TestRunner({
             </div>
           )}
 
-          <fieldset key={question.id} className="mt-4">
+          {/* On larger screens, most questions fit the minimum height, so the
+              buttons below stay under the pointer. */}
+          <fieldset key={question.id} className="mt-4 sm:min-h-100">
             <legend
               ref={questionRef}
               tabIndex={-1}
-              className="max-w-[56ch] scroll-mt-6 text-lg font-medium text-pretty focus:outline-hidden"
+              className="max-w-162 scroll-mt-6 text-lg font-medium text-pretty wrap-anywhere focus:outline-hidden"
             >
               {question.text}
             </legend>
@@ -268,7 +307,7 @@ export function TestRunner({
                     <span className="shrink-0 text-zinc-500 tabular-nums dark:text-zinc-400">
                       {index + 1})
                     </span>
-                    <span className="min-w-0">
+                    <span className="min-w-0 wrap-anywhere">
                       {option.text}
                       {isFinished && isCorrect && (
                         <span className="block font-medium text-green-700 dark:text-green-400">
@@ -294,7 +333,7 @@ export function TestRunner({
           )}
 
           {/* Fixed on phones, so the buttons don't move with the question length. */}
-          <div className="mt-8 flex items-center gap-3 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:border-t max-sm:border-zinc-950/10 max-sm:bg-white max-sm:px-4 max-sm:py-3 max-sm:*:flex-auto dark:max-sm:border-white/10 dark:max-sm:bg-zinc-950">
+          <div className="mt-8 flex items-center gap-3 whitespace-nowrap max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:border-t max-sm:border-zinc-950/10 max-sm:bg-white max-sm:px-4 max-sm:pt-3 max-sm:pb-[max(--spacing(3),env(safe-area-inset-bottom))] max-sm:*:flex-auto max-sm:*:px-2 dark:max-sm:border-white/10 dark:max-sm:bg-zinc-950">
             <button
               type="button"
               disabled={currentIndex === 0}
@@ -330,7 +369,8 @@ export function TestRunner({
           </div>
         </form>
 
-        <aside className="sticky top-10 self-start max-lg:hidden">
+        {/* The padding keeps focus outlines from being cut off. */}
+        <aside className="sticky top-9 -m-1 max-h-[calc(100dvh---spacing(18))] self-start overflow-y-auto p-1 max-lg:hidden">
           {navigator}
           {finishButton && <div className="mt-6">{finishButton}</div>}
         </aside>
@@ -340,7 +380,7 @@ export function TestRunner({
         ref={navigatorDialogRef}
         aria-label="Все вопросы"
         closedby="any"
-        className={`${dialogPanel} max-w-lg lg:hidden`}
+        className={`${dialogPanel} ${navigatorDialogMotion} max-w-lg lg:hidden`}
       >
         {navigator}
         {/* Stays in view, since the list is taller than a phone screen. */}

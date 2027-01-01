@@ -26,6 +26,20 @@ function read(testId: string) {
   return cache.get(testId) ?? null;
 }
 
+// Starts over when the stored value is damaged or has an unknown format.
+function parse(value: string | null): Progress {
+  if (!value) return emptyProgress;
+
+  try {
+    const progress = JSON.parse(value);
+    return progress?.answers
+      ? { ...emptyProgress, ...progress }
+      : emptyProgress;
+  } catch {
+    return emptyProgress;
+  }
+}
+
 function subscribe(listener: () => void) {
   // Another tab changed the progress.
   function handleStorage() {
@@ -53,6 +67,18 @@ export function saveProgress(testId: string, progress: Progress) {
   listeners.forEach((listener) => listener());
 }
 
+const subscribeToNothing = () => () => {};
+
+// False while the page still shows what the server rendered, which never
+// includes saved progress.
+export function useIsHydrated() {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+}
+
 export function useProgress(testId: string): Progress {
   const value = useSyncExternalStore(
     subscribe,
@@ -60,5 +86,5 @@ export function useProgress(testId: string): Progress {
     () => null,
   );
 
-  return value ? JSON.parse(value) : emptyProgress;
+  return parse(value);
 }

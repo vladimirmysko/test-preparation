@@ -6,6 +6,7 @@ import { BackLink } from "@/app/back-link";
 import { tests } from "@/data/tests";
 
 import { TestRunner } from "./test-runner";
+import { TestSkeleton } from "./test-skeleton";
 
 export function generateStaticParams() {
   return tests.map(({ id }) => ({ id }));
@@ -48,7 +49,7 @@ async function TestContent({
 
   return (
     <>
-      <h1 className="mt-4 max-w-[40ch] text-2xl font-semibold tracking-tight text-balance">
+      <h1 className="mt-4 max-w-158 text-2xl font-semibold tracking-tight text-balance wrap-anywhere">
         {test.subject.title}
       </h1>
       <p className="mt-1 text-base text-zinc-600 tabular-nums sm:text-sm dark:text-zinc-400">
@@ -65,10 +66,7 @@ function TestFallback() {
       <p className="sr-only">Загрузка теста…</p>
       <div className="mt-4 h-8 max-w-sm rounded-md bg-zinc-950/5 dark:bg-white/5" />
       <div className="mt-2 h-5 w-24 rounded-md bg-zinc-950/5 dark:bg-white/5" />
-      <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,1fr)_--spacing(80)]">
-        <div className="h-96 rounded-lg bg-zinc-950/5 dark:bg-white/5" />
-        <div className="h-96 rounded-lg bg-zinc-950/5 max-lg:hidden dark:bg-white/5" />
-      </div>
+      <TestSkeleton />
     </div>
   );
 }

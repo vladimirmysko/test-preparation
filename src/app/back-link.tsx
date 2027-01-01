@@ -4,7 +4,7 @@ export function BackLink() {
   return (
     <Link
       href="/"
-      className="relative inline-flex items-center gap-1 rounded-sm text-base text-zinc-600 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 sm:text-sm dark:text-zinc-400 dark:hover:text-white"
+      className="relative inline-flex items-center gap-1 rounded-sm text-base text-zinc-600 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-500 active:text-zinc-950 sm:text-sm dark:text-zinc-400 dark:hover:text-white dark:active:text-white"
     >
       {/* Heroicons Micro "chevron-left". */}
       <svg

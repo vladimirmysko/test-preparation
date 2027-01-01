@@ -4,23 +4,23 @@ const statuses = {
   unanswered: {
     label: "без ответа",
     className:
-      "text-zinc-600 hover:bg-zinc-950/5 dark:text-zinc-400 dark:hover:bg-white/5",
+      "text-zinc-600 hover:bg-zinc-950/5 active:bg-zinc-950/5 dark:text-zinc-400 dark:hover:bg-white/5 dark:active:bg-white/5",
   },
   answered: {
     label: "есть ответ",
     className:
-      "bg-pink-600/10 text-pink-700 hover:bg-pink-600/20 dark:bg-pink-500/15 dark:text-pink-300 dark:hover:bg-pink-500/25",
+      "bg-pink-600/10 text-pink-700 hover:bg-pink-600/20 active:bg-pink-600/20 dark:bg-pink-500/15 dark:text-pink-300 dark:hover:bg-pink-500/25 dark:active:bg-pink-500/25",
   },
   correct: {
     label: "верно",
     className:
-      "bg-green-600/10 text-green-800 hover:bg-green-600/20 dark:bg-green-500/15 dark:text-green-300 dark:hover:bg-green-500/25",
+      "bg-green-600/10 text-green-800 hover:bg-green-600/20 active:bg-green-600/20 dark:bg-green-500/15 dark:text-green-300 dark:hover:bg-green-500/25 dark:active:bg-green-500/25",
   },
   // Underlined, so mistakes don't stand out by color alone.
   incorrect: {
     label: "неверно",
     className:
-      "bg-red-600/10 text-red-700 underline underline-offset-2 hover:bg-red-600/20 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25",
+      "bg-red-600/10 text-red-700 underline underline-offset-2 hover:bg-red-600/20 active:bg-red-600/20 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25 dark:active:bg-red-500/25",
   },
 };
 
