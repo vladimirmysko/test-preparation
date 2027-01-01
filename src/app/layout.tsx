@@ -15,8 +15,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru" className={inter.variable}>
-      <body>{children}</body>
+    <html lang="ru" className={`${inter.variable} scheme-light-dark`}>
+      <body className="isolate bg-white text-zinc-950 antialiased dark:bg-zinc-950 dark:text-white">
+        {children}
+      </body>
     </html>
   );
 }

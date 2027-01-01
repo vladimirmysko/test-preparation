@@ -1,8 +1,8 @@
 # Test Preparation
 
-A web app for preparing for multiple-choice dentistry exams. The source tests are Word documents in a local `data` directory, which is not included in this repository. Their JSON versions, which the app will use, are in `src/data/tests`.
+A web app for preparing for multiple-choice dentistry exams. The source tests are Word documents in a local `data` directory, which is not included in this repository. Their JSON versions, which the app uses, are in `src/data/tests`.
 
-The home page is still empty, and the app does not load the tests yet.
+On the home page, you choose a subject and a variant to start a test. The pages for taking a test (`/tests/<id>`) do not exist yet, so starting a test leads to a 404.
 
 ## Getting started
 
