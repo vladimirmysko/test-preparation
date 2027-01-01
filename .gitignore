@@ -43,6 +43,7 @@ next-env.d.ts
 # agent skills
 .agents/skills/
 .claude/skills/
+/skills-lock.json
 
 # source tests (kept local)
 /data/
