@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Test Preparation
 
-## Getting Started
+A web app for preparing for multiple-choice dentistry exams. The source tests are Word documents in [`data`](data), which will be converted into JSON for the app to use.
 
-First, run the development server:
+The app is still the starter page, and the conversion has not been built yet.
+
+## Getting started
+
+You need [Bun](https://bun.sh) 1.5 and Node.js 20.9 or later.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Test data
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The tests are in Russian and cover three subjects, with up to five variants each:
 
-## Learn More
+- `Дефекты зубов …`: dental defects and prosthetic treatment
+- `Кариесология …`: cariology
+- `Одонтогенные … ЧЛО`: odontogenic inflammatory diseases of the maxillofacial area
 
-To learn more about Next.js, take a look at the following resources:
+Questions have four or five options. The documents don't share one format, so the conversion has to handle:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Question markers:** `1.`, `1)`, `<q>`, or Word's automatic numbering, which is not part of the text.
+- **Option markers:** `A)`, `A.`, `<A>`, `<a>`, or automatic numbering.
+- **Correct answers:** marked inline (`<+B>`, `<+a>`, or a trailing `+`), listed in an answer key table at the end, or both.
+- **Answer keys:** numbered (`1. B2. C`, `1-b2-c`) or a plain run of letters (`BBCA…`).
+- **Mixed alphabets:** Cyrillic and Latin letters are used interchangeably, even between a test and its own key.
+- **Duplicates:** some files are identical copies, and others are the same test in a different format.
+- **Variant numbers:** the number in the file name doesn't always match the heading inside the document.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tech stack
 
-## Deploy on Vercel
+- Next.js 16 (App Router)
+- React 19 with the React Compiler
+- TypeScript
+- Tailwind CSS 4
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[MIT](LICENSE)
